@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#087f3e"><title>BharatChat</title>
+<style>
+:root{--g:#087f3e;--g2:#e8f5ec;--s:#ff9933;--navy:#000080;--line:#e9edef;--muted:#667781}
+*{box-sizing:border-box}body{margin:0;background:#e9edef;color:#111b21;font-family:Arial,sans-serif}.app{max-width:480px;margin:auto;background:#fff;min-height:100vh;display:flex;flex-direction:column;box-shadow:0 0 20px #0001}
+.flag{height:5px;background:linear-gradient(#ff9933 0 33.3%,white 33.3% 66.6%,#138808 66.6%)}
+header{background:var(--g);color:#fff;padding:13px 16px 0}.top{display:flex;align-items:center;justify-content:space-between;padding-bottom:13px}.brand{font-size:22px;font-weight:700}.sub{font-size:11px;opacity:.9;margin-top:3px}.actions{display:flex;gap:8px}.iconbtn{border:0;background:transparent;color:white;font-size:21px;padding:5px;cursor:pointer}
+.tabs{display:flex;justify-content:space-around;font-size:13px;font-weight:700;color:#d9eee2}.tab{padding:12px 8px 11px;cursor:pointer;border-bottom:3px solid transparent}.tab.active{color:white;border-color:var(--s)}
+.search{padding:11px 13px;background:#fff}.search input{width:100%;border:0;border-radius:9px;background:#f0f2f5;padding:12px 14px;font-size:14px;outline:none}
+main{flex:1;background:#fff}.screen{display:none}.screen.active{display:block}.chatrow{display:flex;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid #f0f2f3;cursor:pointer}.avatar{height:48px;width:48px;border-radius:50%;background:#e0f1e5;color:var(--g);display:grid;place-items:center;font-size:19px;font-weight:700;flex-shrink:0}.details{min-width:0;flex:1}.line1{display:flex;justify-content:space-between;gap:8px}.name{font-size:15px;font-weight:600}.time{font-size:11px;color:var(--muted)}.preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.empty{text-align:center;padding:55px 25px;color:var(--muted);font-size:14px;line-height:1.6}.fab{position:fixed;bottom:78px;right:max(calc((100vw - 440px)/2),20px);width:54px;height:54px;border:0;border-radius:17px;background:var(--g);color:#fff;font-size:26px;box-shadow:0 3px 10px #0002;cursor:pointer}
+.bottom{display:flex;justify-content:space-around;border-top:1px solid var(--line);padding:10px 3px 8px;background:#fff}.bottom button{border:0;background:none;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:65px}.bottom button b{font-size:20px;font-weight:400}.bottom button.active{color:var(--g);font-weight:700}
+.panel{padding:18px}.setting{padding:15px 2px;border-bottom:1px solid var(--line);font-size:14px}.setting small{display:block;color:var(--muted);margin-top:5px}
+#chatDetail{display:none;position:fixed;inset:0;background:white;z-index:5;max-width:480px;margin:auto;flex-direction:column}#chatDetail.open{display:flex}.chatbar{background:var(--g);color:#fff;padding:13px;display:flex;align-items:center;gap:12px}.chatbar button{border:0;background:none;color:#fff;font-size:22px}.messages{flex:1;padding:15px;background:#f5f3ed;overflow:auto}.bubble{background:#d9fdd3;padding:10px 12px;border-radius:10px 10px 2px 10px;margin:8px 0 8px auto;max-width:85%;width:max-content;font-size:14px;overflow-wrap:anywhere}.composer{display:flex;padding:10px;gap:8px}.composer input{flex:1;border:0;background:#f0f2f5;border-radius:22px;padding:12px}.composer button{border:0;border-radius:50%;background:var(--g);color:white;width:44px}
+.note{font-size:11px;color:var(--muted);padding:10px 15px;text-align:center}
+
+.auth-screen{position:fixed;inset:0;z-index:20;background:#f4f7f5;display:flex;align-items:center;justify-content:center;padding:18px}
+.auth-card{width:100%;max-width:420px;background:#fff;border-radius:18px;padding:24px;box-shadow:0 8px 30px #0001;text-align:center}
+.auth-logo{font-size:30px;font-weight:800;color:var(--g);margin-bottom:6px}.auth-card p{font-size:13px;color:var(--muted);line-height:1.5}
+.auth-card input{width:100%;padding:13px;border:1px solid #d8e0dc;border-radius:9px;font-size:16px;margin:8px 0;outline-color:var(--g)}
+.auth-card button{width:100%;padding:13px;border:0;border-radius:9px;background:var(--g);color:#fff;font-size:15px;font-weight:700;margin-top:9px}
+.auth-card button:disabled{opacity:.55}.auth-status{font-size:13px;min-height:20px;margin-top:12px;color:#a33}.auth-screen[hidden]{display:none}
+</style></head><body>
+<div class="auth-screen" id="authScreen"><div class="auth-card"><div class="auth-logo">🇮🇳 BharatChat</div><h2>मोबाइल नंबर से लॉगिन</h2><p>आपके नंबर पर OTP भेजा जाएगा। अपना OTP किसी के साथ साझा न करें।</p><div id="phoneStep"><input id="phoneNumber" type="tel" inputmode="tel" autocomplete="tel" placeholder="मोबाइल नंबर (10 अंक)" maxlength="10"><div id="recaptcha-container"></div><button id="sendOtpBtn" type="button">OTP भेजें</button></div><div id="otpStep" hidden><input id="otpCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6 अंकों का OTP" maxlength="6"><button id="verifyOtpBtn" type="button">OTP सत्यापित करें</button><button id="resendOtpBtn" type="button" style="background:#e8f5ec;color:#087f3e">दूसरे नंबर से लॉगिन करें</button></div><div class="auth-status" id="authStatus" role="status"></div></div></div>
+<div class="app">
+<div class="flag"></div>
+<header><div class="top"><div><div class="brand">🇮🇳 BharatChat</div><div class="sub">Connect India. Chat India.</div></div><div class="actions"><button class="iconbtn" aria-label="Search" onclick="focusSearch()">⌕</button><button class="iconbtn" aria-label="Menu" onclick="showTab('settings')">⋮</button></div></div>
+<div class="tabs"><div class="tab active" data-tab="chats" onclick="showTab('chats')">CHATS</div><div class="tab" data-tab="updates" onclick="showTab('updates')">UPDATES</div><div class="tab" data-tab="communities" onclick="showTab('communities')">COMMUNITIES</div></div></header>
+<div class="search" id="searchWrap"><input id="search" placeholder="खोजें या नई चैट शुरू करें" oninput="filterChats()"></div>
+<main>
+<section id="chats" class="screen active">
+<div id="chatList">
+<div class="chatrow" data-name="bharatchat team" onclick="openChat('BharatChat टीम','B')"><div class="avatar">B</div><div class="details"><div class="line1"><span class="name">BharatChat टीम</span><span class="time">आज</span></div><div class="preview">BharatChat में आपका स्वागत है 🇮🇳</div></div></div>
+</div><div class="note">यह शुरुआती इंटरफेस प्रीव्यू है। असली यूजर और ऑनलाइन चैट बाद में सर्वर से जुड़ेंगे।</div>
+</section>
+<section id="updates" class="screen"><div class="panel"><h3>अपडेट</h3><div class="setting">मेरा स्टेटस <small>स्टेटस फीचर जल्द जोड़ा जाएगा।</small></div></div></section>
+<section id="communities" class="screen"><div class="empty">👥<br><b>कम्युनिटीज़</b><br>अपने समूहों को एक जगह जोड़ें। यह सुविधा आगे बनाई जाएगी।</div></section>
+<section id="settings" class="screen"><div class="panel"><h3>सेटिंग्स</h3><div class="setting">प्रोफाइल <small>नाम और फोटो सेट करें — जल्द उपलब्ध।</small></div><div class="setting">अकाउंट <small>मोबाइल नंबर और सुरक्षा।</small></div><div class="setting">प्राइवेसी <small>ब्लॉक और लास्ट सीन विकल्प।</small></div><div class="setting">ऐप जानकारी <small>BharatChat · प्रारंभिक संस्करण</small></div><div class="setting"><button type="button" onclick="window.bharatChatSignOut && window.bharatChatSignOut()" style="border:0;background:#e8f5ec;color:#087f3e;padding:10px 14px;border-radius:8px">लॉगआउट</button></div></div></section>
+</main>
+<button class="fab" id="fab" onclick="newChat()" aria-label="नई चैट">✎</button>
+<nav class="bottom"><button class="active" data-bottom="chats" onclick="showTab('chats')"><b>▣</b>Chats</button><button data-bottom="updates" onclick="showTab('updates')"><b>◉</b>Updates</button><button data-bottom="communities" onclick="showTab('communities')"><b>♧</b>Communities</button><button data-bottom="settings" onclick="showTab('settings')"><b>⚙</b>Settings</button></nav>
+<div id="chatDetail"><div class="chatbar"><button onclick="closeChat()">‹</button><div class="avatar">B</div><div style="flex:1;min-width:0"><b id="chatTitle">BharatChat टीम</b><div style="font-size:11px;opacity:.85">डेमो चैट</div></div><button aria-label="Audio call" title="Audio call" onclick="callNotice('ऑडियो कॉल')">☎</button><button aria-label="Video call" title="Video call" onclick="callNotice('वीडियो कॉल')">▣</button></div><div class="messages" id="messages"><div class="bubble">नमस्ते! BharatChat में आपका स्वागत है।</div></div><div class="composer"><input id="msg" placeholder="मैसेज लिखें…" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="sendMsg()">➤</button></div><div class="note">डेमो संदेश केवल इसी डिवाइस पर दिखते हैं।</div></div>
+</div>
+<script>
+function showTab(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));document.querySelectorAll('.bottom button').forEach(x=>x.classList.toggle('active',x.dataset.bottom===id));document.getElementById('searchWrap').style.display=id==='chats'?'block':'none';document.getElementById('fab').style.display=id==='chats'?'block':'none'}
+function focusSearch(){showTab('chats');document.getElementById('search').focus()}
+function filterChats(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.chatrow').forEach(x=>x.style.display=x.dataset.name.includes(q)?'flex':'none')}
+function openChat(name,letter){document.getElementById('chatTitle').textContent=name;document.querySelector('#chatDetail .avatar').textContent=letter;document.getElementById('chatDetail').classList.add('open')}
+function closeChat(){document.getElementById('chatDetail').classList.remove('open')}
+function callNotice(type){alert(type+' का बटन जोड़ दिया गया है। असली कॉल चालू करने के लिए कॉलिंग सर्विस और यूजर कनेक्शन जोड़ना बाकी है।')}
+function sendMsg(){let i=document.getElementById('msg'),v=i.value.trim();if(!v)return;let d=document.createElement('div');d.className='bubble';d.textContent=v;document.getElementById('messages').appendChild(d);i.value='';document.getElementById('messages').scrollTop=99999}
+function newChat(){alert('नई चैट और संपर्क खोजने की सुविधा Firebase यूजर सिस्टम जुड़ने के बाद चालू होगी।')}
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC42qhTnim-9J3RXjoc8x46tPZA_bblp5I",
+  authDomain: "bharatchat-6aaf0.firebaseapp.com",
+  projectId: "bharatchat-6aaf0",
+  storageBucket: "bharatchat-6aaf0.firebasestorage.app",
+  messagingSenderId: "695816471307",
+  appId: "1:695816471307:web:f8ced78e7a20256674180e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const authScreen = document.getElementById('authScreen');
+const statusBox = document.getElementById('authStatus');
+const phoneStep = document.getElementById('phoneStep');
+const otpStep = document.getElementById('otpStep');
+const sendBtn = document.getElementById('sendOtpBtn');
+const verifyBtn = document.getElementById('verifyOtpBtn');
+let confirmationResult = null;
+let recaptchaVerifier = null;
+
+function showStatus(message, isError=true) {
+  statusBox.textContent = message;
+  statusBox.style.color = isError ? '#a33' : '#087f3e';
+}
+function setupRecaptcha() {
+  if (recaptchaVerifier) return;
+  recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'normal' });
+}
+
+sendBtn.addEventListener('click', async () => {
+  const raw = document.getElementById('phoneNumber').value.trim();
+  if (!/^[6-9][0-9]{9}$/.test(raw)) {
+    showStatus('कृपया सही 10 अंकों का भारतीय मोबाइल नंबर लिखें।'); return;
+  }
+  sendBtn.disabled = true;
+  showStatus('reCAPTCHA और नंबर की जाँच हो रही है…', false);
+  try {
+    setupRecaptcha();
+    const verifier = await recaptchaVerifier;
+    confirmationResult = await signInWithPhoneNumber(auth, '+91' + raw, verifier);
+    phoneStep.hidden = true;
+    otpStep.hidden = false;
+    showStatus('OTP भेज दिया गया है। SMS में आया OTP यहाँ लिखें।', false);
+  } catch (error) {
+    console.error(error);
+    showStatus(error.code === 'auth/too-many-requests' ? 'बहुत अधिक प्रयास हुए हैं। कुछ समय बाद फिर कोशिश करें।' : 'OTP नहीं भेजा जा सका। नंबर, reCAPTCHA और Firebase सेटिंग जाँचें।');
+    if (recaptchaVerifier) { try { await recaptchaVerifier.clear(); } catch(e) {} recaptchaVerifier = null; }
+  } finally { sendBtn.disabled = false; }
+});
+
+verifyBtn.addEventListener('click', async () => {
+  const code = document.getElementById('otpCode').value.trim();
+  if (!confirmationResult || !/^\d{6}$/.test(code)) { showStatus('6 अंकों का सही OTP लिखें।'); return; }
+  verifyBtn.disabled = true;
+  try {
+    await confirmationResult.confirm(code);
+    showStatus('लॉगिन सफल।', false);
+  } catch (error) {
+    console.error(error);
+    showStatus('OTP गलत या समाप्त हो गया है। नया OTP मँगाएँ।');
+  } finally { verifyBtn.disabled = false; }
+});
+
+document.getElementById('resendOtpBtn').addEventListener('click', async () => {
+  confirmationResult = null;
+  otpStep.hidden = true;
+  phoneStep.hidden = false;
+  document.getElementById('otpCode').value = '';
+  showStatus('मोबाइल नंबर जाँचकर फिर OTP भेजें।', false);
+  if (recaptchaVerifier) { try { await recaptchaVerifier.clear(); } catch(e) {} recaptchaVerifier = null; }
+});
+
+onAuthStateChanged(auth, user => {
+  authScreen.hidden = !!user;
+  if (user) {
+    showStatus('लॉगिन सफल।', false);
+    const label = document.querySelector('#chatDetail .chatbar div[style*="flex:1"] div');
+    if (label) label.textContent = 'लॉगिन: ' + (user.phoneNumber || 'सत्यापित यूजर');
+  }
+});
+window.bharatChatSignOut = async () => {
+  try { await signOut(auth); phoneStep.hidden = false; otpStep.hidden = true; showStatus('आप लॉगआउट हो गए हैं।', false); }
+  catch(e) { showStatus('लॉगआउट नहीं हो सका।'); }
+};
+</script></body></html>
