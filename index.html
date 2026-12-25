@@ -57,7 +57,15 @@ function newChat(){alert('नई चैट और संपर्क खोज�
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
-
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  query,
+  orderBy,
+  onSnapshot,
+  serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js';
 const firebaseConfig = {
   apiKey: "AIzaSyC42qhTnim-9J3RXjoc8x46tPZA_bblp5I",
   authDomain: "bharatchat-6aaf0.firebaseapp.com",
@@ -67,7 +75,7 @@ const firebaseConfig = {
   appId: "1:695816471307:web:f8ced78e7a20256674180e"
 };
 
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(firebaseConfig);const db = getFirestore(app);
 const auth = getAuth(app);
 const authScreen = document.getElementById('authScreen');
 const statusBox = document.getElementById('authStatus');
